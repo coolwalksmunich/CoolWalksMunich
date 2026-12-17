@@ -130,9 +130,12 @@
     .hero {
       position: relative;
       overflow: hidden;
-      background: linear-gradient(135deg, #064e3b 0%, #047857 52%, #10b981 100%);
+      background:
+        radial-gradient(circle at 18% 22%, rgba(52, 211, 153, 0.24), transparent 42%),
+        radial-gradient(circle at 84% 78%, rgba(16, 185, 129, 0.28), transparent 45%),
+        linear-gradient(135deg, #053b2d 0%, #047857 54%, #0d9488 100%);
       color: #ffffff;
-      padding: 72px 20px 84px;
+      padding: 76px 20px 92px;
       text-align: center;
     }
 
@@ -143,38 +146,43 @@
       margin: 0 auto;
     }
 
-    .hero-logo {
-      height: 88px;
-      width: auto;
-      margin: 0 auto 14px;
-      display: block;
-      background: rgba(255, 255, 255, 0.96);
-      padding: 8px 12px;
-      border-radius: 16px;
-      box-shadow: 0 12px 28px rgba(6, 78, 59, 0.28);
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #ecfdf5;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 18px;
     }
 
     .hero-route-visual {
       width: 100%;
-      max-width: 540px;
+      max-width: 560px;
       height: auto;
-      margin: 0 auto 10px;
+      margin: 0 auto 8px;
       display: block;
-      filter: drop-shadow(0 6px 14px rgba(6, 78, 59, 0.25));
+      filter: drop-shadow(0 8px 18px rgba(5, 59, 45, 0.32));
     }
 
     .hero h1 {
-      font-size: clamp(2.3rem, 5vw, 3.4rem);
+      font-size: clamp(2.5rem, 5.5vw, 3.7rem);
       font-weight: 850;
-      letter-spacing: -0.02em;
-      margin-bottom: 14px;
-      line-height: 1.12;
+      letter-spacing: -0.025em;
+      margin-bottom: 16px;
+      line-height: 1.08;
     }
 
     .hero p {
-      max-width: 680px;
-      margin: 0 auto 28px;
-      font-size: 1.08rem;
+      max-width: 660px;
+      margin: 0 auto 30px;
+      font-size: 1.1rem;
       color: rgba(255, 255, 255, 0.94);
     }
 
@@ -189,64 +197,109 @@
       background: #ffffff;
       color: var(--forest-deep);
       border: none;
-      padding: 12px 24px;
+      padding: 13px 24px;
       border-radius: 10px;
       font-weight: 700;
       font-size: 0.95rem;
       cursor: pointer;
-      box-shadow: 0 6px 16px rgba(6, 78, 59, 0.18);
+      box-shadow: 0 8px 20px rgba(5, 59, 45, 0.22);
+      transition: transform 0.15s ease, background-color 0.2s ease;
     }
 
     .btn-primary:hover {
-      background: var(--water-soft);
+      background: #ecfdf5;
+      transform: translateY(-1px);
     }
 
     .btn-secondary {
       background: rgba(255, 255, 255, 0.14);
       color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.45);
-      padding: 12px 24px;
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      padding: 13px 24px;
       border-radius: 10px;
       font-weight: 600;
       font-size: 0.95rem;
       cursor: pointer;
+      transition: background-color 0.2s ease;
     }
 
     .btn-secondary:hover {
       background: rgba(255, 255, 255, 0.24);
     }
 
-    /* Key Metrics */
+    .btn-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-soft);
+      color: var(--forest-deep);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      margin-bottom: 18px;
+    }
+
+    .btn-back:hover {
+      background: var(--water-soft);
+    }
+
+    /* Clickable Key Metric Cards */
     .stats-grid {
       position: relative;
       z-index: 3;
       max-width: 980px;
-      margin: -34px auto 0;
+      margin: -36px auto 0;
       padding: 0 20px;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
       gap: 14px;
     }
 
     .stat-card {
+      appearance: none;
+      width: 100%;
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 18px;
+      padding: 18px 14px;
       text-align: center;
-      box-shadow: 0 8px 20px rgba(4, 120, 87, 0.08);
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(4, 120, 87, 0.08);
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--mint);
+      box-shadow: 0 14px 28px rgba(4, 120, 87, 0.14);
     }
 
     .stat-num {
       font-size: 1.75rem;
       font-weight: 800;
       color: var(--forest);
+      line-height: 1.2;
     }
 
     .stat-lbl {
       font-size: 0.84rem;
       color: var(--muted);
       font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .stat-cta {
+      display: inline-block;
+      margin-top: 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--forest);
+      background: var(--bg-soft);
+      padding: 2px 9px;
+      border-radius: 999px;
     }
 
     /* Grid & Cards */
@@ -292,6 +345,17 @@
     .card p {
       color: var(--muted);
       font-size: 0.94rem;
+    }
+
+    .detail-list {
+      margin-top: 12px;
+      padding-left: 18px;
+      color: var(--text);
+      font-size: 0.94rem;
+    }
+
+    .detail-list li {
+      margin-bottom: 6px;
     }
 
     .img-box {
@@ -483,32 +547,32 @@
     <section id="home" class="page active">
       <div class="hero">
         <div class="hero-inner">
-          <img src="img/logo.png" alt="Cool Walks Munich Logo" class="hero-logo">
+          <div class="hero-kicker">Munich Summer Walkability · 14:00 Shade Routing</div>
 
           <!-- Route line connecting two map pins above the title -->
-          <svg class="hero-route-visual" viewBox="0 0 540 86" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <svg class="hero-route-visual" viewBox="0 0 560 88" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <path
-              d="M72 54 C145 54, 165 20, 238 22 C306 24, 324 64, 392 60 C432 58, 452 44, 468 38"
+              d="M78 56 C152 56, 174 22, 248 24 C320 26, 338 66, 408 62 C448 60, 468 46, 484 40"
               stroke="#a7f3d0"
               stroke-width="4.5"
               stroke-linecap="round"
               stroke-dasharray="9 9"
             />
             <path
-              d="M72 54 C145 54, 165 20, 238 22 C306 24, 324 64, 392 60 C432 58, 452 44, 468 38"
+              d="M78 56 C152 56, 174 22, 248 24 C320 26, 338 66, 408 62 C448 60, 468 46, 484 40"
               stroke="#ffffff"
               stroke-width="2.5"
               stroke-linecap="round"
             />
             <!-- Start Pin -->
-            <g transform="translate(56, 8)">
+            <g transform="translate(62, 8)">
               <path d="M16 0C7.163 0 0 7.163 0 16C0 28 16 44 16 44C16 44 32 28 32 16C32 7.163 24.837 0 16 0Z" fill="#ffffff"/>
               <circle cx="16" cy="16" r="6.5" fill="#047857"/>
             </g>
             <!-- End Pin -->
-            <g transform="translate(452, 6)">
+            <g transform="translate(468, 6)">
               <path d="M16 0C7.163 0 0 7.163 0 16C0 28 16 44 16 44C16 44 32 28 32 16C32 7.163 24.837 0 16 0Z" fill="#d1fae5"/>
-              <circle cx="16" cy="16" r="6.5" fill="#064e3b"/>
+              <circle cx="16" cy="16" r="6.5" fill="#053b2d"/>
             </g>
           </svg>
 
@@ -524,11 +588,28 @@
         </div>
       </div>
 
+      <!-- Clickable Fact Cards -->
       <div class="stats-grid">
-        <div class="stat-card"><div class="stat-num">20</div><div class="stat-lbl">Munich Sights</div></div>
-        <div class="stat-card"><div class="stat-num">190</div><div class="stat-lbl">Route Pairs</div></div>
-        <div class="stat-card"><div class="stat-num">20 m</div><div class="stat-lbl">Route Segments</div></div>
-        <div class="stat-card"><div class="stat-num">14:00</div><div class="stat-lbl">Shadow Model (nDOM)</div></div>
+        <button type="button" class="stat-card" onclick="openPage('sights-info')">
+          <div class="stat-num">20</div>
+          <div class="stat-lbl">Munich Sights</div>
+          <span class="stat-cta">Learn more →</span>
+        </button>
+        <button type="button" class="stat-card" onclick="openPage('routes-info')">
+          <div class="stat-num">190</div>
+          <div class="stat-lbl">Route Pairs</div>
+          <span class="stat-cta">Learn more →</span>
+        </button>
+        <button type="button" class="stat-card" onclick="openPage('sun-info')">
+          <div class="stat-num">14:00</div>
+          <div class="stat-lbl">Peak Sun Model</div>
+          <span class="stat-cta">Learn more →</span>
+        </button>
+        <button type="button" class="stat-card" onclick="openPage('factors-info')">
+          <div class="stat-num">6</div>
+          <div class="stat-lbl">Cooling Factors</div>
+          <span class="stat-cta">Learn more →</span>
+        </button>
       </div>
 
       <div class="container">
@@ -553,6 +634,131 @@
             <h3>Coolest Routing</h3>
             <p>Custom ArcGIS network dataset using the cost function <code>cost_cool</code> across all 190 sight-to-sight pairs.</p>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DETAIL PAGE: 20 MUNICH SIGHTS -->
+    <section id="sights-info" class="page">
+      <div class="container">
+        <button type="button" class="btn-back" onclick="openPage('home')">← Back to Home</button>
+        <span class="tag tag-mint">20 Sights</span>
+        <h2 class="title">20 Munich Sights</h2>
+        <p class="subtitle">
+          Our network connects 20 well-known landmarks and public places across central Munich so you can explore shaded walks between popular stops.
+        </p>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Why 20 Sights?</h3>
+            <p>
+              A curated set of 20 sights covers historic squares, cultural spots, parks, and riverfront areas across Munich without cluttering the map.
+            </p>
+            <ul class="detail-list">
+              <li>Act as start and destination points in the interactive map dropdowns</li>
+              <li>Snapped cleanly onto the walkable pedestrian network</li>
+              <li>Form the basis for all possible origin–destination combinations</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Explore Them on the Map</h3>
+            <p>
+              Jump straight into the map view to pick any start sight and destination sight and compare the shortest and coolest walk.
+            </p>
+            <div class="btn-row" style="justify-content: flex-start; margin-top: 16px;">
+              <button type="button" class="btn-primary" style="background: var(--forest); color: #fff;" onclick="openPage('map-page')">Open Interactive Map</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DETAIL PAGE: 190 ROUTE PAIRS -->
+    <section id="routes-info" class="page">
+      <div class="container">
+        <button type="button" class="btn-back" onclick="openPage('home')">← Back to Home</button>
+        <span class="tag tag-blue">190 Route Pairs</span>
+        <h2 class="title">190 Route Pairs</h2>
+        <p class="subtitle">
+          With 20 sights, there are 190 unique sight-to-sight pairs – each calculated both as a shortest path and as a coolest shaded path.
+        </p>
+        <div class="grid-2">
+          <div class="card">
+            <h3>How the Number 190 Comes Together</h3>
+            <p>
+              Mathematically, 20 sights yield (20 × 19) / 2 = <strong>190</strong> undirected pairs between distinct sights.
+            </p>
+            <ul class="detail-list">
+              <li>Every pair is evaluated along the pedestrian network</li>
+              <li>Shows exact length difference (detour in meters and percent)</li>
+              <li>Highlights how much shade the cooler route offers</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>When Is a Detour Worth It?</h3>
+            <p>
+              Sometimes a slightly longer route passes through tree-lined streets, green buffers, or along the Isar and feels noticeably cooler.
+            </p>
+            <div class="btn-row" style="justify-content: flex-start; margin-top: 16px;">
+              <button type="button" class="btn-primary" style="background: var(--forest); color: #fff;" onclick="openPage('map-page')">Compare Routes in Map</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DETAIL PAGE: 14:00 PEAK SUN MODEL -->
+    <section id="sun-info" class="page">
+      <div class="container">
+        <button type="button" class="btn-back" onclick="openPage('home')">← Back to Home</button>
+        <span class="tag tag-coral">14:00 Peak Sun Model</span>
+        <h2 class="title">14:00 Peak Sun Model (nDOM)</h2>
+        <p class="subtitle">
+          We model shadows for 14:00 because early afternoon brings strong solar radiation and high heat stress for pedestrians in the city.
+        </p>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Why 14:00?</h3>
+            <p>
+              At 14:00, sun angles and heat load make shade from buildings and tree canopies especially valuable on city streets.
+            </p>
+            <ul class="detail-list">
+              <li>Derived from a Normalized Digital Surface Model (nDOM) and hillshade</li>
+              <li>Accounts for both building heights and tree canopy height</li>
+              <li>Helps spot sun-exposed stretches vs. shaded corridors</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>From Shadow Raster to Route Choice</h3>
+            <p>
+              Shadow coverage at 14:00 feeds directly into our routing cost model so cooler paths are favored over exposed pavements.
+            </p>
+            <div class="btn-row" style="justify-content: flex-start; margin-top: 16px;">
+              <button type="button" class="btn-primary" style="background: var(--forest); color: #fff;" onclick="openPage('method')">See Full Methods</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DETAIL PAGE: 6 COOLING FACTORS -->
+    <section id="factors-info" class="page">
+      <div class="container">
+        <button type="button" class="btn-back" onclick="openPage('home')">← Back to Home</button>
+        <span class="tag tag-mint">6 Cooling Factors</span>
+        <h2 class="title">6 Cooling Factors</h2>
+        <p class="subtitle">
+          Shade alone is only part of urban comfort – our model combines shade with greenery, water, trees, and fountains.
+        </p>
+        <div class="card">
+          <h3>Overview of the Cooling Layers</h3>
+          <ul class="detail-list">
+            <li><strong>14:00 Ground Shade:</strong> Shadows cast by buildings and trees based on nDOM &amp; hillshade.</li>
+            <li><strong>Green Spaces:</strong> Multiple ring buffers at 50 m, 100 m, and 200 m.</li>
+            <li><strong>Isar River:</strong> Multiple ring buffers at 25 m, 50 m, and 100 m.</li>
+            <li><strong>Streams &amp; Lakes:</strong> Multiple ring buffers at 25 m and 50 m.</li>
+            <li><strong>Drinking Fountains:</strong> Multiple ring buffers at 100 m, 200 m, and 300 m.</li>
+            <li><strong>Fountains &amp; Trees:</strong> Local cooling buffers (10 m for fountains, 5 m for trees).</li>
+          </ul>
         </div>
       </div>
     </section>
@@ -739,7 +945,10 @@
           btns[j].classList.add('active');
         }
       }
-      document.getElementById(id).classList.add('active');
+      var targetPage = document.getElementById(id);
+      if (targetPage) {
+        targetPage.classList.add('active');
+      }
       window.scrollTo(0, 0);
 
       if (id === 'map-page') {
