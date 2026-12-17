@@ -297,3 +297,527 @@
       background: #f1f5f9;
       color: var(--muted);
       font-size: 0.8rem;
+      text-transform: uppercase;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    /* Karte */
+    .map-shell {
+      position: relative;
+      height: calc(100vh - 64px);
+      min-height: 540px;
+      width: 100%;
+    }
+
+    #map {
+      height: 100%;
+      width: 100%;
+    }
+
+    .map-panel {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      z-index: 900;
+      width: 320px;
+      max-width: calc(100vw - 32px);
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.14);
+    }
+
+    .map-panel label {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin: 10px 0 4px;
+    }
+
+    .map-panel select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+      background: #fff;
+    }
+
+    .stats-box {
+      margin-top: 14px;
+      padding: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.86rem;
+    }
+
+    .stats-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 5px;
+    }
+
+    .stats-row:last-child { margin-bottom: 0; }
+
+    .badge {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .badge.live {
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    .legend {
+      position: absolute;
+      bottom: 24px;
+      right: 16px;
+      z-index: 900;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.8rem;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.1);
+    }
+
+    .legend div {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 4px 0;
+    }
+
+    footer {
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      padding: 18px 20px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="nav-wrap">
+      <div class="logo" onclick="openPage('home')">
+        <span class="logo-dot"></span> Cool Walks Munich
+      </div>
+      <nav>
+        <button class="nav-btn active" data-page="home" onclick="openPage('home')">Startseite</button>
+        <button class="nav-btn" data-page="map-page" onclick="openPage('map-page')">Karte</button>
+        <button class="nav-btn" data-page="method" onclick="openPage('method')">Methodik</button>
+        <button class="nav-btn" data-page="team" onclick="openPage('team')">Über uns</button>
+        <button class="nav-btn" data-page="sources" onclick="openPage('sources')">Quellen &amp; KI</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- STARTSEITE -->
+    <section id="home" class="page active">
+      <div class="hero">
+        <h1>Cool Walks Munich</h1>
+        <p>
+          Wir verbinden 20 Münchner Sehenswürdigkeiten über die kühlsten Fußwege der Stadt –
+          basierend auf Gebäudeschatten, Grünflächen, Gewässern, Bäumen und Trinkwasserbrunnen.
+        </p>
+        <div class="btn-row">
+          <button class="btn-primary" onclick="openPage('map-page')">Interaktive Karte öffnen</button>
+          <button class="btn-secondary" onclick="openPage('method')">So funktioniert’s</button>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-num">20</div><div class="stat-lbl">Sehenswürdigkeiten (POIs)</div></div>
+        <div class="stat-card"><div class="stat-num">190</div><div class="stat-lbl">Routenpaare</div></div>
+        <div class="stat-card"><div class="stat-num">20 m</div><div class="stat-lbl">Wegsegmente</div></div>
+        <div class="stat-card"><div class="stat-num">14:00</div><div class="stat-lbl">Schattenmodell (nDOM)</div></div>
+      </div>
+
+      <div class="container">
+        <h2 class="title">Die Idee hinter Cool Walks Munich</h2>
+        <p class="subtitle">
+          An heißen Sommertagen ist der kürzeste Weg nicht immer der angenehmste.
+          Unsere Webkarte zeigt den direkten Vergleich zwischen kürzester und kühlster Route.
+        </p>
+        <div class="grid-3">
+          <div class="card">
+            <div class="img-box">Bild-Platzhalter 1<br>(z. B. img/untersuchungsgebiet.png)</div>
+            <h3>Untersuchungsgebiet</h3>
+            <p>Konvexe Hülle um 20 POIs plus 500 m Puffer, einheitlich in ETRS89 / UTM Zone 32N (EPSG:25832).</p>
+          </div>
+          <div class="card">
+            <div class="img-box">Bild-Platzhalter 2<br>(z. B. img/schatten_14uhr.png)</div>
+            <h3>Schatten &amp; Kühlfaktoren</h3>
+            <p>Bodenschatten aus nDOM &amp; Hillshade (14 Uhr) kombiniert mit Multiple Ring Buffern für Vegetation, Wasser und Brunnen.</p>
+          </div>
+          <div class="card">
+            <div class="img-box">Bild-Platzhalter 3<br>(z. B. img/routenvergleich.png)</div>
+            <h3>Kühlstes Routing</h3>
+            <p>Eigenes ArcGIS Network Dataset mit der Kostenfunktion <code>cost_cool</code> für alle 190 Verbindungen.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- KARTE -->
+    <section id="map-page" class="page">
+      <div class="map-shell">
+        <div class="map-panel">
+          <h3 style="margin-bottom:2px;">Cool Walks Munich</h3>
+          <p style="font-size:0.82rem;color:#64748b;">Kürzeste vs. kühlste Route</p>
+
+          <label for="startSelect">Start-POI</label>
+          <select id="startSelect"></select>
+
+          <label for="endSelect">Ziel-POI</label>
+          <select id="endSelect"></select>
+
+          <div class="stats-box">
+            <div class="stats-row"><span>Kürzeste Route:</span><strong id="statShort">–</strong></div>
+            <div class="stats-row"><span>Kühlste Route:</span><strong id="statCool">–</strong></div>
+            <div class="stats-row"><span>Umweg:</span><strong id="statDetour">–</strong></div>
+            <div class="stats-row"><span>Schattenanteil (kühl):</span><strong id="statShade">–</strong></div>
+            <div id="dataNotice" class="badge">Testdaten aktiv (data/ noch leer)</div>
+          </div>
+        </div>
+
+        <div class="legend">
+          <div><span style="width:18px;height:4px;background:#2563eb;display:inline-block;border-radius:2px;"></span> Kühlste Route</div>
+          <div><span style="width:18px;border-top:3px dashed #f43f5e;display:inline-block;"></span> Kürzeste Route</div>
+          <div><span style="width:10px;height:10px;border-radius:50%;background:#10b981;display:inline-block;margin:0 4px;"></span> POI</div>
+        </div>
+
+        <div id="map"></div>
+      </div>
+    </section>
+
+    <!-- METHODIK -->
+    <section id="method" class="page">
+      <div class="container">
+        <h2 class="title">Methodik &amp; Workflow</h2>
+        <p class="subtitle">Unser vierstufiger Aufbau von der Datenaufbereitung in ArcGIS Pro bis zur Webkarte auf GitHub Pages.</p>
+
+        <div class="grid-2" style="margin-bottom:24px;">
+          <div class="card">
+            <span class="tag tag-coral">Phase 1</span>
+            <h3>Datenaufbereitung</h3>
+            <p>Untersuchungsgebiet abgrenzen, Vektordaten in ETRS89 / UTM Zone 32N projizieren, Kreuzungen teilen (<em>Feature To Line</em>) und POIs snappen.</p>
+          </div>
+          <div class="card">
+            <span class="tag tag-mint">Phase 2</span>
+            <h3>Schatten-, Grün- &amp; Brunnen-Modellierung</h3>
+            <p>nDOM berechnen, Schatten um 14 Uhr mit Hillshade &amp; Raster Calculator ableiten, Wegenetz in 20-m-Segmente teilen und Faktoren anhängen.</p>
+          </div>
+          <div class="card">
+            <span class="tag tag-blue">Phase 3</span>
+            <h3>Kostenfunktion &amp; Batch-Routing</h3>
+            <p>Widerstandskosten <code>cost_cool</code> berechnen, Network Dataset aufbauen, alle 190 Routenpaare berechnen und als GeoJSON (WGS 84) exportieren.</p>
+          </div>
+          <div class="card">
+            <span class="tag tag-mint">Phase 4</span>
+            <h3>Interaktive Webkarte &amp; Hosting</h3>
+            <p>Aufbau der Website mit Leaflet.js, CartoDB Positron als Basemap, Dropdown-Menüs und Veröffentlichung über GitHub Pages.</p>
+          </div>
+        </div>
+
+        <h3 style="margin-bottom:10px;">Pufferzonen der Kühlfaktoren</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Faktor</th><th>Methode</th><th>Distanzen</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Grünflächen</strong></td><td>Multiple Ring Buffer</td><td>50 m, 100 m, 200 m</td></tr>
+              <tr><td><strong>Isar</strong></td><td>Multiple Ring Buffer</td><td>25 m, 50 m, 100 m</td></tr>
+              <tr><td><strong>Bach / Seen</strong></td><td>Multiple Ring Buffer</td><td>25 m, 50 m</td></tr>
+              <tr><td><strong>Trinkwasserbrunnen</strong></td><td>Multiple Ring Buffer</td><td>100 m, 200 m, 300 m</td></tr>
+              <tr><td><strong>Brunnen</strong></td><td>Buffer</td><td>10 m</td></tr>
+              <tr><td><strong>Bäume</strong></td><td>Buffer</td><td>5 m</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ÜBER UNS -->
+    <section id="team" class="page">
+      <div class="container">
+        <h2 class="title">Über uns</h2>
+        <p class="subtitle">Unser Team und die Aufgabenverteilung bei Cool Walks Munich.</p>
+        <div class="grid-3">
+          <div class="card">
+            <h3>Phase 1: Daten &amp; Topologie</h3>
+            <p>Projekt-Setup, Koordinatensystem, OpenStreetMap-Filterung, Wegenetz bereinigen und POIs snappen.</p>
+          </div>
+          <div class="card">
+            <h3>Phase 2: Umweltmodellierung</h3>
+            <p>nDOM- &amp; Schattenberechnung (14 Uhr), Multiple Ring Buffer für Grün, Wasser, Brunnen und Bäume.</p>
+          </div>
+          <div class="card">
+            <h3>Phase 3 &amp; 4: Routing &amp; Web</h3>
+            <p>Kostenfunktion <code>cost_cool</code>, Network Dataset, GeoJSON-Export und Gestaltung dieser Website.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUELLEN & KI -->
+    <section id="sources" class="page">
+      <div class="container">
+        <h2 class="title">Quellen &amp; KI-Dokumentation</h2>
+        <p class="subtitle">Verwendete Software, Datenquellen und transparente Dokumentation der KI-Nutzung.</p>
+
+        <div class="grid-2" style="margin-bottom:24px;">
+          <div class="card">
+            <h3>Software &amp; Web</h3>
+            <p>ArcGIS Pro (Spatial &amp; Network Analyst), Leaflet.js, CartoDB Positron, GitHub Pages.</p>
+          </div>
+          <div class="card">
+            <h3>Geodaten</h3>
+            <p>OpenStreetMap (Wegenetz, Grün, Wasser), LDBV Bayern (DOM1), Open Data München (Trinkwasserbrunnen).</p>
+          </div>
+        </div>
+
+        <h3 style="margin-bottom:10px;">KI-Dokumentationstabelle</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>LLM-Anwendung</th><th>Arbeitsphase</th><th>Nutzung</th><th>Reflexion</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>ChatGPT, Gemini</strong></td>
+                <td>Themenfindung &amp; Datenrecherche</td>
+                <td>Themenidee entwickeln, Parameter identifizieren, öffentliche Layer suchen</td>
+                <td>+ Gut für ersten Überblick<br>– Ungültige Links und Datenquellen</td>
+              </tr>
+              <tr>
+                <td><strong>Gemini</strong></td>
+                <td>Literaturrecherche</td>
+                <td>Literatur zu Stadtklima und Kühlungseffekten suchen</td>
+                <td>+ Hilfreiche Quellen<br>– Links teilweise nicht verfügbar / unpassend</td>
+              </tr>
+              <tr>
+                <td><strong>Claude, Gemini</strong></td>
+                <td>Workflow erstellen</td>
+                <td>Konkrete Arbeitsschritte in ArcGIS Pro und Python planen</td>
+                <td>+ Klare Anweisung / Überblick<br>– Sehr genaues Prompten notwendig</td>
+              </tr>
+              <tr>
+                <td><strong>Claude, Gemini</strong></td>
+                <td>Vertiefung &amp; Projektüberblick</td>
+                <td>Einzelne Schritte in ArcGIS Pro erklären lassen, Verständnisfragen klären</td>
+                <td>+ Genaue Schritt-für-Schritt-Anleitung</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Cool Walks Munich · Hosted on GitHub Pages
+  </footer>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    var map = null;
+    var routeLayer = null;
+    var poisData = null;
+    var shortData = null;
+    var coolData = null;
+
+    function openPage(id) {
+      var pages = document.querySelectorAll('.page');
+      for (var i = 0; i < pages.length; i++) {
+        pages[i].classList.remove('active');
+      }
+      var btns = document.querySelectorAll('.nav-btn');
+      for (var j = 0; j < btns.length; j++) {
+        btns[j].classList.remove('active');
+        if (btns[j].getAttribute('data-page') === id) {
+          btns[j].classList.add('active');
+        }
+      }
+      document.getElementById(id).classList.add('active');
+      window.scrollTo(0, 0);
+
+      if (id === 'map-page') {
+        if (!map) {
+          initMap();
+        } else {
+          setTimeout(function() { map.invalidateSize(); }, 100);
+        }
+      }
+    }
+
+    var fallbackPois = {
+      type: "FeatureCollection",
+      features: [
+        { type: "Feature", properties: { name: "Marienplatz" }, geometry: { type: "Point", coordinates: [11.5754, 48.1372] } },
+        { type: "Feature", properties: { name: "Odeonsplatz" }, geometry: { type: "Point", coordinates: [11.5775, 48.1424] } }
+      ]
+    };
+
+    var fallbackShort = {
+      type: "FeatureCollection",
+      features: [
+        {
+          type: "Feature",
+          properties: { Name: "Marienplatz - Odeonsplatz", len_m: 620 },
+          geometry: { type: "LineString", coordinates: [[11.5754, 48.1372], [11.5775, 48.1424]] }
+        }
+      ]
+    };
+
+    var fallbackCool = {
+      type: "FeatureCollection",
+      features: [
+        {
+          type: "Feature",
+          properties: { Name: "Marienplatz - Odeonsplatz", len_m: 740, schatten_pct: 72 },
+          geometry: {
+            type: "LineString",
+            coordinates: [[11.5754, 48.1372], [11.5792, 48.1388], [11.5801, 48.1412], [11.5775, 48.1424]]
+          }
+        }
+      ]
+    };
+
+    function loadJson(url, fallback) {
+      return fetch(url)
+        .then(function(res) {
+          if (!res.ok) throw new Error("404");
+          return res.json();
+        })
+        .then(function(data) { return { data: data, live: true }; })
+        .catch(function() { return { data: fallback, live: false }; });
+    }
+
+    function initMap() {
+      if (typeof L === 'undefined') {
+        document.getElementById('map').innerHTML =
+          '<p style="padding:40px;text-align:center;color:#64748b;">Karte konnte nicht geladen werden (keine Internetverbindung zu Leaflet).</p>';
+        return;
+      }
+
+      map = L.map('map').setView([48.139, 11.575], 14);
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; OpenStreetMap &copy; CARTO',
+        maxZoom: 19
+      }).addTo(map);
+
+      routeLayer = L.layerGroup().addTo(map);
+
+      Promise.all([
+        loadJson('data/pois.geojson', fallbackPois),
+        loadJson('data/routes_short.geojson', fallbackShort),
+        loadJson('data/routes_cool.geojson', fallbackCool)
+      ]).then(function(results) {
+        poisData = results[0].data;
+        shortData = results[1].data;
+        coolData = results[2].data;
+
+        if (results[0].live && results[1].live && results[2].live) {
+          var badge = document.getElementById('dataNotice');
+          badge.textContent = 'Live-Daten aus data/ geladen';
+          badge.classList.add('live');
+        }
+
+        L.geoJSON(poisData, {
+          pointToLayer: function(f, latlng) {
+            return L.circleMarker(latlng, {
+              radius: 7, fillColor: '#10b981', color: '#fff', weight: 2, fillOpacity: 0.95
+            });
+          },
+          onEachFeature: function(f, layer) {
+            var n = (f.properties && (f.properties.name || f.properties.Name)) || 'POI';
+            layer.bindPopup('<strong>' + n + '</strong>');
+          }
+        }).addTo(map);
+
+        var sSel = document.getElementById('startSelect');
+        var eSel = document.getElementById('endSelect');
+        poisData.features.forEach(function(f, idx) {
+          var n = f.properties.name || f.properties.Name;
+          sSel.add(new Option(n, n));
+          eSel.add(new Option(n, n, false, idx === 1));
+        });
+
+        sSel.addEventListener('change', drawRoutes);
+        eSel.addEventListener('change', drawRoutes);
+        drawRoutes();
+      });
+    }
+
+    function findRoute(col, start, end) {
+      if (!col || !col.features) return null;
+      return col.features.find(function(f) {
+        var n = (f.properties && f.properties.Name ? f.properties.Name : '').toLowerCase();
+        return n.indexOf(start.toLowerCase()) !== -1 && n.indexOf(end.toLowerCase()) !== -1;
+      }) || null;
+    }
+
+    function drawRoutes() {
+      routeLayer.clearLayers();
+      var start = document.getElementById('startSelect').value;
+      var end = document.getElementById('endSelect').value;
+
+      if (start === end) {
+        document.getElementById('statShort').textContent = '–';
+        document.getElementById('statCool').textContent = '–';
+        document.getElementById('statDetour').textContent = '–';
+        document.getElementById('statShade').textContent = '–';
+        return;
+      }
+
+      var sf = findRoute(shortData, start, end);
+      var cf = findRoute(coolData, start, end);
+      var bounds = L.featureGroup();
+
+      if (sf) {
+        bounds.addLayer(L.geoJSON(sf, { style: { color: '#f43f5e', weight: 4, dashArray: '6, 8' } }).addTo(routeLayer));
+      }
+      if (cf) {
+        bounds.addLayer(L.geoJSON(cf, { style: { color: '#2563eb', weight: 6 } }).addTo(routeLayer));
+      }
+      if (bounds.getLayers().length > 0) {
+        map.fitBounds(bounds.getBounds(), { padding: [70, 70] });
+      }
+
+      var lenS = sf && sf.properties ? (sf.properties.len_m || sf.properties.Shape_Length) : null;
+      var lenC = cf && cf.properties ? (cf.properties.len_m || cf.properties.Shape_Length) : null;
+      var shade = cf && cf.properties ? cf.properties.schatten_pct : null;
+
+      document.getElementById('statShort').textContent = lenS ? Math.round(lenS) + ' m' : '–';
+      document.getElementById('statCool').textContent = lenC ? Math.round(lenC) + ' m' : '–';
+      if (lenS && lenC) {
+        var diff = Math.round(lenC - lenS);
+        var pct = Math.round((diff / lenS) * 100);
+        document.getElementById('statDetour').textContent = '+' + diff + ' m (+' + pct + ' %)';
+      } else {
+        document.getElementById('statDetour').textContent = '–';
+      }
+      document.getElementById('statShade').textContent = shade !== null && shade !== undefined ? shade + ' %' : '–';
+    }
+  </script>
+</body>
+</html>
