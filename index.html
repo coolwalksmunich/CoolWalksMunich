@@ -6,7 +6,6 @@
   <title>Cool Walks Munich</title>
   <link rel="icon" type="image/png" href="img/logo.png" />
 
-  <!-- Leaflet CSS -->
   <link
     rel="stylesheet"
     href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
@@ -16,25 +15,17 @@
 
   <style>
     :root {
-      --bg-mint: #f2fbf7;
-      --bg-mint-alt: #e6f7ef;
+      --bg-mint: #f3fbf7;
       --surface-white: #ffffff;
       --forest-dark: #047857;
-      --forest-deep: #065f46;
       --emerald-main: #10b981;
       --mint-soft: #d1fae5;
-      --mint-border: #a7f3d0;
       --text-ink: #0f2922;
       --text-muted: #3f5e55;
-      --shadow-soft: 0 8px 24px rgba(4, 120, 87, 0.08);
     }
 
     * {
       box-sizing: border-box;
-    }
-
-    html {
-      scroll-behavior: smooth;
     }
 
     body {
@@ -42,23 +33,18 @@
       background-color: var(--bg-mint);
       color: var(--text-ink);
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      line-height: 1.6;
+      line-height: 1.55;
     }
 
-    /* Header & Navigation */
-    .site-header {
-      position: sticky;
-      top: 0;
-      z-index: 1000;
+    header {
+      background-color: var(--surface-white);
+      border-bottom: 1px solid var(--mint-soft);
+      padding: 0.75rem 1.5rem;
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
       gap: 1rem;
-      padding: 0.75rem 1.5rem;
-      background-color: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--mint-soft);
     }
 
     .brand {
@@ -68,32 +54,30 @@
       text-decoration: none;
       color: var(--forest-dark);
       font-weight: 700;
-      font-size: 1.05rem;
+      font-size: 1.1rem;
     }
 
-    .brand__logo {
-      height: 40px;
+    .brand img {
+      height: 38px;
       width: auto;
       display: block;
     }
 
-    .nav-tabs {
+    nav {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.45rem;
+      gap: 0.5rem;
     }
 
     .tab-btn {
-      appearance: none;
-      background-color: transparent;
+      background: transparent;
       color: var(--text-ink);
       border: 1px solid transparent;
-      border-radius: 999px;
-      padding: 0.45rem 0.95rem;
-      font-size: 0.92rem;
+      border-radius: 8px;
+      padding: 0.45rem 0.9rem;
+      font-size: 0.95rem;
       font-weight: 600;
       cursor: pointer;
-      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
     }
 
     .tab-btn:hover {
@@ -101,290 +85,129 @@
       color: var(--forest-dark);
     }
 
-    .tab-btn.is-active {
+    .tab-btn.active {
       background-color: var(--emerald-main);
       color: var(--surface-white);
-      border-color: var(--emerald-main);
     }
 
-    /* Hero */
-    .hero {
+    main {
       max-width: 1120px;
-      margin: 1.5rem auto 0;
-      padding: 2rem 1.5rem;
-      background: linear-gradient(135deg, var(--surface-white) 0%, var(--bg-mint-alt) 100%);
-      border: 1px solid var(--mint-border);
-      border-radius: 18px;
-      box-shadow: var(--shadow-soft);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 1.5rem;
+      margin: 0 auto;
+      padding: 1.5rem;
     }
 
-    .hero__logo {
-      width: 96px;
-      height: auto;
-      flex-shrink: 0;
+    .hero {
+      background-color: var(--surface-white);
+      border: 1px solid var(--mint-soft);
+      border-radius: 14px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .hero img {
+      height: 76px;
+      width: auto;
       display: block;
     }
 
-    .hero__content {
-      flex: 1 1 320px;
-    }
-
-    .hero__badge {
-      display: inline-block;
-      background-color: var(--mint-soft);
-      color: var(--forest-dark);
-      font-size: 0.8rem;
-      font-weight: 700;
-      padding: 0.2rem 0.65rem;
-      border-radius: 999px;
-      margin-bottom: 0.5rem;
-    }
-
     .hero h1 {
-      margin: 0 0 0.4rem;
-      font-size: clamp(1.6rem, 3vw, 2.25rem);
-      line-height: 1.2;
-      color: var(--forest-deep);
+      margin: 0 0 0.3rem;
+      color: var(--forest-dark);
+      font-size: 1.75rem;
     }
 
     .hero p {
       margin: 0;
       color: var(--text-muted);
-      max-width: 68ch;
     }
 
-    /* Main Container & Tab Panels */
-    .container {
-      max-width: 1120px;
-      margin: 1.5rem auto 3rem;
-      padding: 0 1.5rem;
-    }
-
-    .tab-panel {
+    .tab-content {
       display: none;
-    }
-
-    .tab-panel.is-active {
-      display: block;
-    }
-
-    .card {
       background-color: var(--surface-white);
       border: 1px solid var(--mint-soft);
-      border-radius: 16px;
+      border-radius: 14px;
       padding: 1.5rem;
-      box-shadow: var(--shadow-soft);
-      margin-bottom: 1.25rem;
     }
 
-    .card h2 {
-      margin-top: 0;
-      color: var(--forest-dark);
-      font-size: 1.35rem;
-    }
-
-    .map-controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-      margin-bottom: 1rem;
-    }
-
-    .filter-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-    }
-
-    .btn-secondary {
-      appearance: none;
-      background-color: var(--bg-mint);
-      color: var(--forest-dark);
-      border: 1px solid var(--mint-border);
-      border-radius: 8px;
-      padding: 0.5rem 0.9rem;
-      font-size: 0.88rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .btn-secondary:hover,
-    .btn-secondary.is-selected {
-      background-color: var(--emerald-main);
-      color: var(--surface-white);
-      border-color: var(--emerald-main);
+    .tab-content.active {
+      display: block;
     }
 
     #map {
       width: 100%;
-      height: 540px;
-      border-radius: 12px;
-      border: 1px solid var(--mint-border);
-      z-index: 1;
-    }
-
-    .status-note {
-      margin-top: 0.75rem;
-      font-size: 0.88rem;
-      color: var(--text-muted);
-    }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 1rem;
+      height: 520px;
+      border-radius: 10px;
       margin-top: 1rem;
-    }
-
-    .stat-box {
-      background-color: var(--bg-mint);
       border: 1px solid var(--mint-soft);
-      border-radius: 12px;
-      padding: 1rem;
     }
 
-    .stat-box__value {
-      font-size: 1.45rem;
-      font-weight: 700;
-      color: var(--forest-dark);
-    }
-
-    .stat-box__label {
-      font-size: 0.88rem;
+    footer {
+      max-width: 1120px;
+      margin: 1rem auto 2rem;
+      padding: 0 1.5rem;
       color: var(--text-muted);
-    }
-
-    .site-footer {
-      text-align: center;
-      padding: 1.5rem;
-      color: var(--text-muted);
-      font-size: 0.88rem;
-      border-top: 1px solid var(--mint-soft);
-      background-color: var(--surface-white);
+      font-size: 0.9rem;
     }
   </style>
 </head>
 <body>
-  <header class="site-header">
-    <a href="#map-view" class="brand" data-target="map-view">
-      <img src="img/logo.png" alt="Cool Walks Munich Logo" class="brand__logo" />
+  <header>
+    <a href="#map-tab" class="brand" data-tab="map-tab">
+      <img src="img/logo.png" alt="Cool Walks Munich Logo" />
       <span>Cool Walks Munich</span>
     </a>
 
-    <nav class="nav-tabs" aria-label="Main navigation">
-      <button type="button" class="tab-btn is-active" data-target="map-view">Map</button>
-      <button type="button" class="tab-btn" data-target="methods-view">Methods</button>
-      <button type="button" class="tab-btn" data-target="team-view">Team</button>
-      <button type="button" class="tab-btn" data-target="ai-view">AI Documentation</button>
+    <nav>
+      <button type="button" class="tab-btn active" data-tab="map-tab">Map</button>
+      <button type="button" class="tab-btn" data-tab="methods-tab">Methods</button>
+      <button type="button" class="tab-btn" data-tab="team-tab">Team</button>
+      <button type="button" class="tab-btn" data-tab="ai-tab">AI Documentation</button>
     </nav>
   </header>
 
-  <section class="hero">
-    <img src="img/logo.png" alt="Cool Walks Munich" class="hero__logo" />
-    <div class="hero__content">
-      <span class="hero__badge">Munich Urban Shade GIS</span>
-      <h1>Cool Walks Munich</h1>
+  <main>
+    <section class="hero">
+      <img src="img/logo.png" alt="Cool Walks Munich" />
+      <div>
+        <h1>Cool Walks Munich</h1>
+        <p>
+          Shaded pedestrian routes across Munich at 14:00 (20 POIs, 190 route pairs, 20 m segments, nDOM shadow modeling).
+        </p>
+      </div>
+    </section>
+
+    <section id="map-tab" class="tab-content active">
+      <h2>Interactive Map (14:00)</h2>
+      <p>CartoDB Positron basemap with GeoJSON data from <code>data/</code>.</p>
+      <div id="map"></div>
+    </section>
+
+    <section id="methods-tab" class="tab-content">
+      <h2>Methods</h2>
       <p>
-        Interactive pedestrian shade analysis across Munich at 14:00 based on 20 POIs,
-        190 route pairs, 20 m route segments, and nDOM shadow modeling from ArcGIS Pro.
+        ArcGIS Pro workflow using nDOM shadow modeling at 14:00 across 20 POIs, 190 route pairs, and 20 m route segments.
       </p>
-    </div>
-  </section>
-
-  <main class="container">
-    <!-- TAB 1: MAP -->
-    <section id="map-view" class="tab-panel is-active">
-      <div class="card">
-        <div class="map-controls">
-          <div>
-            <h2>Interactive Shade &amp; Route Map (14:00)</h2>
-            <p class="status-note" style="margin-top: 0.15rem;">
-              Inspect shaded 20 m segments, route pairs, and Munich POIs.
-            </p>
-          </div>
-          <div class="filter-group">
-            <button type="button" class="btn-secondary is-selected" data-layer="all">All Layers</button>
-            <button type="button" class="btn-secondary" data-layer="routes">Routes (190 pairs)</button>
-            <button type="button" class="btn-secondary" data-layer="pois">POIs (20)</button>
-          </div>
-        </div>
-
-        <div id="map"></div>
-        <p id="data-status" class="status-note">
-          Loading GeoJSON files from <code>data/pois.geojson</code> and <code>data/routes_20m.geojson</code>...
-        </p>
-
-        <div class="stats-grid">
-          <div class="stat-box">
-            <div class="stat-box__value">20</div>
-            <div class="stat-box__label">Points of Interest (POIs)</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-box__value">190</div>
-            <div class="stat-box__label">Pedestrian Route Pairs</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-box__value">20 m</div>
-            <div class="stat-box__label">Segment Resolution</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-box__value">14:00</div>
-            <div class="stat-box__label">nDOM Shadow Reference Time</div>
-          </div>
-        </div>
-      </div>
     </section>
 
-    <!-- TAB 2: METHODS -->
-    <section id="methods-view" class="tab-panel">
-      <div class="card">
-        <h2>Methods &amp; GIS Workflow</h2>
-        <p>
-          Pedestrian shade availability in Munich is modeled using a Normalized Digital Surface
-          Model (nDOM) in ArcGIS Pro for 14:00, capturing building and tree canopy shade effects.
-        </p>
-        <ul>
-          <li><strong>Network &amp; Segmentation:</strong> Walking routes between 20 POIs (190 pairs) are split into 20 m segments.</li>
-          <li><strong>Shade Evaluation:</strong> Each 20 m segment is evaluated for shade coverage at 14:00.</li>
-          <li><strong>Data Export:</strong> Processed layers are stored as GeoJSON files inside the <code>data/</code> directory.</li>
-        </ul>
-      </div>
+    <section id="team-tab" class="tab-content">
+      <h2>Team</h2>
+      <p>Project team information for Cool Walks Munich.</p>
     </section>
 
-    <!-- TAB 3: TEAM -->
-    <section id="team-view" class="tab-panel">
-      <div class="card">
-        <h2>Project Team</h2>
-        <p>
-          Developed as a cartographic and urban climate web application for GitHub Pages.
-          Add team member roles, institutions, and contact notes here.
-        </p>
-      </div>
-    </section>
-
-    <!-- TAB 4: AI DOCUMENTATION -->
-    <section id="ai-view" class="tab-panel">
-      <div class="card">
-        <h2>AI Documentation</h2>
-        <p>
-          Document prompts, visual assets (<code>img/logo.png</code>), code structure, and verification
-          steps used while building the Cool Walks Munich web application.
-        </p>
-      </div>
+    <section id="ai-tab" class="tab-content">
+      <h2>AI Documentation</h2>
+      <p>Documentation of AI assistance, logo generation (<code>img/logo.png</code>), and web development.</p>
     </section>
   </main>
 
-  <footer class="site-footer">
-    Cool Walks Munich &middot; Logo path: <code>img/logo.png</code> &middot; Basemap: CartoDB Positron &amp; Leaflet
+  <footer>
+    Cool Walks Munich &middot; Logo: <code>img/logo.png</code>
   </footer>
 
-  <!-- Leaflet JS -->
   <script
     src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
     integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
@@ -392,37 +215,31 @@
   ></script>
 
   <script>
-    // Tab switching
-    const tabButtons = document.querySelectorAll('.tab-btn');
-    const tabPanels = document.querySelectorAll('.tab-panel');
-    const brandLink = document.querySelector('.brand');
+    const buttons = document.querySelectorAll('.tab-btn');
+    const sections = document.querySelectorAll('.tab-content');
+    const brand = document.querySelector('.brand');
 
-    function activateTab(targetId) {
-      tabButtons.forEach((btn) => {
-        btn.classList.toggle('is-active', btn.dataset.target === targetId);
-      });
-      tabPanels.forEach((panel) => {
-        panel.classList.toggle('is-active', panel.id === targetId);
-      });
-      if (targetId === 'map-view' && window.coolWalksMap) {
-        setTimeout(() => window.coolWalksMap.invalidateSize(), 50);
+    function openTab(tabId) {
+      buttons.forEach((btn) => btn.classList.toggle('active', btn.dataset.tab === tabId));
+      sections.forEach((sec) => sec.classList.toggle('active', sec.id === tabId));
+      if (tabId === 'map-tab' && window.leafletMap) {
+        setTimeout(() => window.leafletMap.invalidateSize(), 50);
       }
     }
 
-    tabButtons.forEach((btn) => {
-      btn.addEventListener('click', () => activateTab(btn.dataset.target));
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => openTab(btn.dataset.tab));
     });
 
-    if (brandLink) {
-      brandLink.addEventListener('click', (e) => {
+    if (brand) {
+      brand.addEventListener('click', (e) => {
         e.preventDefault();
-        activateTab('map-view');
+        openTab('map-tab');
       });
     }
 
-    // Initialize Leaflet Map (Munich center)
     const map = L.map('map').setView([48.137154, 11.576124], 13);
-    window.coolWalksMap = map;
+    window.leafletMap = map;
 
     L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
       attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
@@ -430,95 +247,25 @@
       maxZoom: 20
     }).addTo(map);
 
-    const routesGroup = L.layerGroup().addTo(map);
-    const poisGroup = L.layerGroup().addTo(map);
-    const statusEl = document.getElementById('data-status');
-
-    function styleRouteSegment(feature) {
-      const props = feature.properties || {};
-      const shadeValue = Number(props.shade_pct ?? props.shade ?? props.shaded ?? 0);
-      const isWellShaded = shadeValue >= 50 || props.shaded === true || props.cool === true;
-
-      return {
-        color: isWellShaded ? '#047857' : '#10b981',
-        weight: isWellShaded ? 4.5 : 3,
-        opacity: isWellShaded ? 0.92 : 0.65
-      };
-    }
-
-    // Load 20m route segments from data/
     fetch('data/routes_20m.geojson')
-      .then((res) => {
-        if (!res.ok) throw new Error('routes_20m.geojson not found');
-        return res.json();
-      })
-      .then((geojson) => {
-        const layer = L.geoJSON(geojson, {
-          style: styleRouteSegment,
-          onEachFeature: (feature, lyr) => {
-            const p = feature.properties || {};
-            const label = p.route_name || p.name || '20 m Route Segment';
-            const shadeInfo = p.shade_pct !== undefined ? `<br/>Shade (14:00): ${p.shade_pct}%` : '';
-            lyr.bindPopup(`<strong>${label}</strong>${shadeInfo}`);
-          }
-        });
-        routesGroup.addLayer(layer);
-        statusEl.textContent = 'Loaded GIS data from data/ folder.';
-      })
-      .catch(() => {
-        statusEl.innerHTML =
-          'Tip: Place your exported ArcGIS Pro GeoJSON files in <code>data/routes_20m.geojson</code> and <code>data/pois.geojson</code>.';
-      });
-
-    // Load 20 POIs from data/
-    fetch('data/pois.geojson')
-      .then((res) => {
-        if (!res.ok) throw new Error('pois.geojson not found');
-        return res.json();
-      })
-      .then((geojson) => {
-        const layer = L.geoJSON(geojson, {
-          pointToLayer: (feature, latlng) =>
-            L.circleMarker(latlng, {
-              radius: 7,
-              fillColor: '#047857',
-              color: '#ffffff',
-              weight: 2,
-              opacity: 1,
-              fillOpacity: 0.95
-            }),
-          onEachFeature: (feature, lyr) => {
-            const p = feature.properties || {};
-            const title = p.name || p.POI_Name || 'POI';
-            lyr.bindPopup(`<strong>${title}</strong>`);
-          }
-        });
-        poisGroup.addLayer(layer);
-      })
-      .catch(() => {
-        // Handled cleanly if file is not yet uploaded
-      });
-
-    // Layer filter buttons
-    const filterButtons = document.querySelectorAll('.btn-secondary[data-layer]');
-    filterButtons.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        filterButtons.forEach((b) => b.classList.remove('is-selected'));
-        btn.classList.add('is-selected');
-
-        const mode = btn.dataset.layer;
-        if (mode === 'all') {
-          map.addLayer(routesGroup);
-          map.addLayer(poisGroup);
-        } else if (mode === 'routes') {
-          map.addLayer(routesGroup);
-          map.removeLayer(poisGroup);
-        } else if (mode === 'pois') {
-          map.removeLayer(routesGroup);
-          map.addLayer(poisGroup);
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data) {
+          L.geoJSON(data, {
+            style: { color: '#047857', weight: 3.5, opacity: 0.85 }
+          }).addTo(map);
         }
-      });
-    });
+      })
+      .catch(() => {});
+
+    fetch('data/pois.geojson')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data) {
+          L.geoJSON(data).addTo(map);
+        }
+      })
+      .catch(() => {});
   </script>
 </body>
 </html>
