@@ -1,1 +1,408 @@
-<h1>Cool Walks Munich – in Arbeit</h1>
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kühle Wege München</title>
+
+  <!-- Leaflet CSS -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+  />
+  <!-- Schöne Schriftart -->
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    :root {
+      --bg-card: rgba(255, 255, 255, 0.94);
+      --primary: #0f766e;      /* Kühles Petrol/Grün */
+      --primary-hover: #0d9488;
+      --cool-route: #0284c7;   /* Blau für kühle Route */
+      --short-route: #64748b;  /* Grau für kurze Route */
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', sans-serif;
+    }
+
+    body {
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      color: var(--text);
+    }
+
+    #map {
+      height: 100%;
+      width: 100%;
+      z-index: 1;
+    }
+
+    /* Schwebendes Steuerungs-Panel links */
+    .panel {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      z-index: 1000;
+      width: 340px;
+      max-width: calc(100vw - 32px);
+      background: var(--bg-card);
+      backdrop-filter: blur(8px);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+    }
+
+    .panel h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .subtitle {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
+
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 0.92rem;
+      color: var(--text);
+      outline: none;
+      transition: border 0.2s;
+    }
+
+    select:focus {
+      border-color: var(--primary);
+    }
+
+    .stats-box {
+      margin-top: 16px;
+      padding: 12px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      font-size: 0.86rem;
+    }
+
+    .stats-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .stats-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .stats-val {
+      font-weight: 600;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: #ccfbf1;
+      color: var(--primary);
+      margin-top: 8px;
+    }
+
+    /* Legende unten rechts */
+    .legend {
+      position: absolute;
+      bottom: 24px;
+      right: 16px;
+      z-index: 1000;
+      background: var(--bg-card);
+      backdrop-filter: blur(8px);
+      padding: 12px 14px;
+      border-radius: 12px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.1);
+      font-size: 0.8rem;
+      border: 1px solid var(--border);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+
+    .legend-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .line-cool {
+      width: 18px;
+      height: 4px;
+      background: var(--cool-route);
+      border-radius: 2px;
+    }
+
+    .line-short {
+      width: 18px;
+      height: 0;
+      border-top: 3px dashed var(--short-route);
+    }
+
+    .dot-poi {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--primary);
+      margin: 0 4px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="panel">
+    <h1>Kühle Wege München</h1>
+    <p class="subtitle">Vergleich: Kürzester vs. schattigster &amp; kühlster Fußweg</p>
+
+    <div class="form-group">
+      <label for="startSelect">Start-Sehenswürdigkeit</label>
+      <select id="startSelect"></select>
+    </div>
+
+    <div class="form-group">
+      <label for="endSelect">Ziel-Sehenswürdigkeit</label>
+      <select id="endSelect"></select>
+    </div>
+
+    <div class="stats-box" id="statsBox">
+      <div class="stats-row">
+        <span>Kürzeste Route:</span>
+        <span class="stats-val" id="statShort">–</span>
+      </div>
+      <div class="stats-row">
+        <span>Kühlste Route:</span>
+        <span class="stats-val" id="statCool">–</span>
+      </div>
+      <div class="stats-row">
+        <span>Umweg:</span>
+        <span class="stats-val" id="statDetour">–</span>
+      </div>
+      <div class="stats-row">
+        <span>Schattenanteil (kühl):</span>
+        <span class="stats-val" id="statShade">–</span>
+      </div>
+      <div id="dataNotice" class="badge">Testdaten aktiv</div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <div class="legend-item"><span class="line-cool"></span> Kühlste Route</div>
+    <div class="legend-item"><span class="line-short"></span> Kürzeste Route</div>
+    <div class="legend-item"><span class="dot-poi"></span> Sehenswürdigkeit (POI)</div>
+  </div>
+
+  <div id="map"></div>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    // 1. Karte initialisieren (CartoDB Positron auf München)
+    const map = L.map('map', { zoomControl: false }).setView([48.139, 11.575], 14);
+    L.control.zoom({ position: 'bottomleft' }).addTo(map);
+
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+      attribution: '&copy; OpenStreetMap &copy; CARTO',
+      maxZoom: 19
+    }).addTo(map);
+
+    let poisData = null;
+    let shortRoutes = null;
+    let coolRoutes = null;
+    let routeLayerGroup = L.layerGroup().addTo(map);
+
+    // Fallback-Testdaten, falls data/ noch leer ist
+    const fallbackPois = {
+      type: "FeatureCollection",
+      features: [
+        { type: "Feature", properties: { name: "Marienplatz" }, geometry: { type: "Point", coordinates: [11.5754, 48.1372] } },
+        { type: "Feature", properties: { name: "Odeonsplatz" }, geometry: { type: "Point", coordinates: [11.5775, 48.1424] } }
+      ]
+    };
+
+    const fallbackShort = {
+      type: "FeatureCollection",
+      features: [
+        {
+          type: "Feature",
+          properties: { Name: "Marienplatz - Odeonsplatz", len_m: 620 },
+          geometry: { type: "LineString", coordinates: [[11.5754, 48.1372], [11.5775, 48.1424]] }
+        }
+      ]
+    };
+
+    const fallbackCool = {
+      type: "FeatureCollection",
+      features: [
+        {
+          type: "Feature",
+          properties: { Name: "Marienplatz - Odeonsplatz", len_m: 740, schatten_pct: 72 },
+          geometry: {
+            type: "LineString",
+            coordinates: [[11.5754, 48.1372], [11.5792, 48.1388], [11.5801, 48.1412], [11.5775, 48.1424]]
+          }
+        }
+      ]
+    };
+
+    // 2. GeoJSON aus data/ laden (mit Fallback)
+    async function loadGeoJSON(path, fallback) {
+      try {
+        const res = await fetch(path);
+        if (!res.ok) throw new Error('Nicht gefunden');
+        return { data: await res.json(), isFallback: false };
+      } catch {
+        return { data: fallback, isFallback: true };
+      }
+    }
+
+    async function init() {
+      const [p, s, c] = await Promise.all([
+        loadGeoJSON('data/pois.geojson', fallbackPois),
+        loadGeoJSON('data/routes_short.geojson', fallbackShort),
+        loadGeoJSON('data/routes_cool.geojson', fallbackCool)
+      ]);
+
+      poisData = p.data;
+      shortRoutes = s.data;
+      coolRoutes = c.data;
+
+      if (!p.isFallback && !s.isFallback && !c.isFallback) {
+        document.getElementById('dataNotice').style.display = 'none';
+      }
+
+      // POIs auf Karte zeichnen
+      L.geoJSON(poisData, {
+        pointToLayer: (feature, latlng) => L.circleMarker(latlng, {
+          radius: 7,
+          fillColor: '#0f766e',
+          color: '#ffffff',
+          weight: 2,
+          fillOpacity: 0.95
+        }),
+        onEachFeature: (feature, layer) => {
+          const name = feature.properties.name || feature.properties.Name || 'POI';
+          layer.bindPopup(`<strong>${name}</strong>`);
+        }
+      }).addTo(map);
+
+      // Dropdowns befüllen
+      const startSel = document.getElementById('startSelect');
+      const endSel = document.getElementById('endSelect');
+      const names = poisData.features.map(f => f.properties.name || f.properties.Name);
+
+      names.forEach((n, i) => {
+        startSel.add(new Option(n, n));
+        endSel.add(new Option(n, n, false, i === 1));
+      });
+
+      startSel.addEventListener('change', updateRoutes);
+      endSel.addEventListener('change', updateRoutes);
+      updateRoutes();
+    }
+
+    // 3. Routen filtern & zeichnen
+    function findRoute(collection, start, end) {
+      if (!collection) return null;
+      return collection.features.find(f => {
+        const n = (f.properties.Name || '').toLowerCase();
+        return n.includes(start.toLowerCase()) && n.includes(end.toLowerCase());
+      });
+    }
+
+    function updateRoutes() {
+      routeLayerGroup.clearLayers();
+      const start = document.getElementById('startSelect').value;
+      const end = document.getElementById('endSelect').value;
+
+      if (start === end) {
+        document.getElementById('statShort').textContent = '–';
+        document.getElementById('statCool').textContent = '–';
+        document.getElementById('statDetour').textContent = '–';
+        document.getElementById('statShade').textContent = '–';
+        return;
+      }
+
+      const shortF = findRoute(shortRoutes, start, end);
+      const coolF = findRoute(coolRoutes, start, end);
+      const boundsLayer = L.featureGroup();
+
+      if (shortF) {
+        const l = L.geoJSON(shortF, {
+          style: { color: '#64748b', weight: 4, dashArray: '6, 8', opacity: 0.9 }
+        }).addTo(routeLayerGroup);
+        boundsLayer.addLayer(l);
+      }
+
+      if (coolF) {
+        const l = L.geoJSON(coolF, {
+          style: { color: '#0284c7', weight: 6, opacity: 0.9 }
+        }).addTo(routeLayerGroup);
+        boundsLayer.addLayer(l);
+      }
+
+      if (boundsLayer.getLayers().length > 0) {
+        map.fitBounds(boundsLayer.getBounds(), { padding: [80, 80] });
+      }
+
+      // Statistik-Box aktualisieren
+      const lenS = shortF?.properties?.len_m ?? shortF?.properties?.Shape_Length;
+      const lenC = coolF?.properties?.len_m ?? coolF?.properties?.Shape_Length;
+      const shade = coolF?.properties?.schatten_pct;
+
+      document.getElementById('statShort').textContent = lenS ? `${Math.round(lenS)} m` : '–';
+      document.getElementById('statCool').textContent = lenC ? `${Math.round(lenC)} m` : '–';
+      if (lenS && lenC) {
+        const diff = Math.round(lenC - lenS);
+        const pct = Math.round((diff / lenS) * 100);
+        document.getElementById('statDetour').textContent = `+${diff} m (+${pct} %)`;
+      } else {
+        document.getElementById('statDetour').textContent = '–';
+      }
+      document.getElementById('statShade').textContent = shade != null ? `${shade} %` : '–';
+    }
+
+    init();
+  </script>
+</body>
+</html>
