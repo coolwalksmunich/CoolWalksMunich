@@ -1288,7 +1288,7 @@
 
       var lenS = sf && sf.properties ? (sf.properties.len_m || sf.properties.Shape_Length) : null;
       var lenC = cf && cf.properties ? (cf.properties.len_m || cf.properties.Shape_Length) : null;
-      var shade = cf && cf.properties ? cf.properties.schatten_pct : null;
+      var rawShade = cf && cf.properties ? cf.properties.schatten_pct : null;
 
       document.getElementById('statShort').textContent = lenS ? Math.round(lenS) + ' m' : '–';
       document.getElementById('statCool').textContent = lenC ? Math.round(lenC) + ' m' : '–';
@@ -1299,7 +1299,18 @@
       } else {
         document.getElementById('statDetour').textContent = '–';
       }
-      document.getElementById('statShade').textContent = shade !== null && shade !== undefined ? shade + ' %' : '–';
+
+      if (rawShade !== null && rawShade !== undefined && rawShade !== '') {
+        var numShade = Number(rawShade);
+        if (!isNaN(numShade)) {
+          var shadePct = numShade > 0 && numShade <= 1 ? Math.round(numShade * 100) : Math.round(numShade);
+          document.getElementById('statShade').textContent = Math.min(100, Math.max(0, shadePct)) + ' %';
+        } else {
+          document.getElementById('statShade').textContent = '–';
+        }
+      } else {
+        document.getElementById('statShade').textContent = '–';
+      }
     }
   </script>
 </body>
