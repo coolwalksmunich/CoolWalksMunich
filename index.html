@@ -914,6 +914,7 @@
           <div><span style="width:12px;height:12px;border-radius:3px;background:rgba(52,211,153,0.45);border:1px solid #059669;display:inline-block;margin:0 3px;"></span> Vegetation</div>
           <div><span style="width:12px;height:12px;border-radius:3px;background:rgba(45,212,191,0.5);border:1px solid #0d9488;display:inline-block;margin:0 3px;"></span> Water</div>
           <div><span style="width:10px;height:10px;border-radius:50%;background:#10b981;display:inline-block;margin:0 4px;"></span> Sight</div>
+          <div><span style="width:9px;height:9px;border-radius:50%;background:#0284c7;border:1.5px solid #fff;box-shadow:0 0 0 1px #0284c7;display:inline-block;margin:0 4px;"></span> Drinking Fountain</div>
         </div>
 
         <div id="map"></div>
@@ -1057,6 +1058,7 @@
     var routeLayer = null;
     var waterLayer = null;
     var vegLayer = null;
+    var fountainLayer = null;
     var sightsData = null;
     var shortData = null;
     var coolData = null;
@@ -1179,6 +1181,7 @@
 
       vegLayer = L.layerGroup().addTo(map);
       waterLayer = L.layerGroup().addTo(map);
+      fountainLayer = L.layerGroup().addTo(map);
       routeLayer = L.layerGroup().addTo(map);
 
       Promise.all([
@@ -1186,13 +1189,15 @@
         loadJson('data/routes_short.geojson', fallbackShort),
         loadJson('data/routes_cool.geojson', fallbackCool),
         loadJson('data/vegetationsflaechen.geojson', { type: "FeatureCollection", features: [] }),
-        loadJson('data/gewaesser.geojson', { type: "FeatureCollection", features: [] })
+        loadJson('data/gewaesser.geojson', { type: "FeatureCollection", features: [] }),
+        loadJson('data/trinkwasserbrunnen.geojson', { type: "FeatureCollection", features: [] })
       ]).then(function(results) {
         sightsData = maybeReproject(results[0].data);
         shortData = maybeReproject(results[1].data);
         coolData = maybeReproject(results[2].data);
         var vegData = maybeReproject(results[3].data);
         var waterData = maybeReproject(results[4].data);
+        var fountainData = maybeReproject(results[5].data);
 
         if (results[0].live && results[1].live && results[2].live) {
           var badge = document.getElementById('dataNotice');
@@ -1220,6 +1225,31 @@
               fillOpacity: 0.35
             }
           }).addTo(waterLayer);
+        }
+
+        if (fountainData && fountainData.features && fountainData.features.length) {
+          L.geoJSON(fountainData, {
+            pointToLayer: function(f, latlng) {
+              return L.circleMarker(latlng, {
+                radius: 5,
+                fillColor: '#0284c7',
+                color: '#ffffff',
+                weight: 1.5,
+                fillOpacity: 0.9
+              });
+            },
+            style: {
+              color: '#0284c7',
+              weight: 2,
+              fillColor: '#38bdf8',
+              fillOpacity: 0.6
+            },
+            onEachFeature: function(f, layer) {
+              var p = f.properties || {};
+              var label = p.name || p.Name || p.standort || p.Standort || p.adresse || p.Adresse || 'Drinking Fountain';
+              layer.bindPopup('<strong>Drinking Fountain</strong><br>' + label);
+            }
+          }).addTo(fountainLayer);
         }
 
         L.geoJSON(sightsData, {
