@@ -1,271 +1,836 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="de">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Cool Walks Munich</title>
-  <link rel="icon" type="image/png" href="img/logo.png" />
+  <link rel="icon" type="image/png" href="img/logo.png">
 
-  <link
-    rel="stylesheet"
-    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
-    crossorigin=""
-  />
+  <!-- Leaflet CSS (nur für die interaktive Karte) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
   <style>
     :root {
-      --bg-mint: #f3fbf7;
-      --surface-white: #ffffff;
-      --forest-dark: #047857;
-      --emerald-main: #10b981;
-      --mint-soft: #d1fae5;
-      --text-ink: #0f2922;
-      --text-muted: #3f5e55;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --mint: #10b981;
+      --forest: #047857;
+      --water: #2563eb;
+      --water-soft: #eff6ff;
+      --coral: #f43f5e;
     }
 
     * {
       box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
 
     body {
-      margin: 0;
-      background-color: var(--bg-mint);
-      color: var(--text-ink);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      line-height: 1.55;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
     }
 
+    /* Navigation */
     header {
-      background-color: var(--surface-white);
-      border-bottom: 1px solid var(--mint-soft);
-      padding: 0.75rem 1.5rem;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-wrap {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 12px 20px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 1rem;
+      gap: 12px;
     }
 
-    .brand {
-      display: inline-flex;
+    .logo {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
       align-items: center;
-      gap: 0.65rem;
-      text-decoration: none;
-      color: var(--forest-dark);
-      font-weight: 700;
-      font-size: 1.1rem;
+      gap: 10px;
     }
 
-    .brand img {
-      height: 38px;
+    .logo-img {
+      height: 36px;
       width: auto;
       display: block;
     }
 
     nav {
       display: flex;
+      gap: 6px;
       flex-wrap: wrap;
-      gap: 0.5rem;
     }
 
-    .tab-btn {
+    .nav-btn {
+      border: none;
       background: transparent;
-      color: var(--text-ink);
-      border: 1px solid transparent;
-      border-radius: 8px;
-      padding: 0.45rem 0.9rem;
-      font-size: 0.95rem;
+      color: var(--muted);
       font-weight: 600;
+      font-size: 0.9rem;
+      padding: 8px 14px;
+      border-radius: 8px;
       cursor: pointer;
     }
 
-    .tab-btn:hover {
-      background-color: var(--mint-soft);
-      color: var(--forest-dark);
+    .nav-btn:hover {
+      background: #f1f5f9;
+      color: var(--text);
     }
 
-    .tab-btn.active {
-      background-color: var(--emerald-main);
-      color: var(--surface-white);
+    .nav-btn.active {
+      background: var(--water-soft);
+      color: var(--water);
     }
 
+    /* Seiten-Bereiche */
     main {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 1.5rem;
+      flex: 1;
     }
 
-    .hero {
-      background-color: var(--surface-white);
-      border: 1px solid var(--mint-soft);
-      border-radius: 14px;
-      padding: 1.5rem;
-      margin-bottom: 1.5rem;
-      display: flex;
-      align-items: center;
-      gap: 1.25rem;
-      flex-wrap: wrap;
+    .page {
+      display: none;
     }
 
-    .hero img {
-      height: 76px;
-      width: auto;
+    .page.active {
       display: block;
+    }
+
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 40px 20px 60px;
+    }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #065f46 100%);
+      color: #ffffff;
+      padding: 68px 20px;
+      text-align: center;
+    }
+
+    .hero-logo {
+      height: 110px;
+      width: auto;
+      margin: 0 auto 18px;
+      display: block;
+      background: rgba(255, 255, 255, 0.96);
+      padding: 10px 14px;
+      border-radius: 16px;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.25);
     }
 
     .hero h1 {
-      margin: 0 0 0.3rem;
-      color: var(--forest-dark);
-      font-size: 1.75rem;
+      font-size: 2.8rem;
+      font-weight: 800;
+      margin-bottom: 14px;
     }
 
     .hero p {
-      margin: 0;
-      color: var(--text-muted);
+      max-width: 700px;
+      margin: 0 auto 28px;
+      font-size: 1.08rem;
+      opacity: 0.92;
     }
 
-    .tab-content {
-      display: none;
-      background-color: var(--surface-white);
-      border: 1px solid var(--mint-soft);
+    .btn-row {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      background: var(--mint);
+      color: #052e16;
+      border: none;
+      padding: 12px 22px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      padding: 12px 22px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    /* Kennzahlen */
+    .stats-grid {
+      max-width: 980px;
+      margin: -30px auto 0;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 14px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 1.5rem;
+      padding: 18px;
+      text-align: center;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
     }
 
-    .tab-content.active {
-      display: block;
+    .stat-num {
+      font-size: 1.7rem;
+      font-weight: 800;
+      color: var(--water);
+    }
+
+    .stat-lbl {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* Grid & Karten */
+    h2.title {
+      font-size: 1.75rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      margin-bottom: 24px;
+      max-width: 720px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+    }
+
+    .card h3 {
+      font-size: 1.08rem;
+      margin-bottom: 8px;
+    }
+
+    .card p {
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .img-box {
+      height: 170px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #e0f2fe, #d1fae5);
+      border: 2px dashed #94a3b8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: #334155;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .tag-coral { background: #ffe4e6; color: #9f1239; }
+    .tag-mint  { background: #d1fae5; color: #065f46; }
+    .tag-blue  { background: #dbeafe; color: #1e40af; }
+
+    /* Tabellen */
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      padding: 12px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: #f1f5f9;
+      color: var(--muted);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    /* Karte */
+    .map-shell {
+      position: relative;
+      height: calc(100vh - 64px);
+      min-height: 540px;
+      width: 100%;
     }
 
     #map {
+      height: 100%;
       width: 100%;
-      height: 520px;
+    }
+
+    .map-panel {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      z-index: 900;
+      width: 320px;
+      max-width: calc(100vw - 32px);
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.14);
+    }
+
+    .map-panel label {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin: 10px 0 4px;
+    }
+
+    .map-panel select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+      background: #fff;
+    }
+
+    .stats-box {
+      margin-top: 14px;
+      padding: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
       border-radius: 10px;
-      margin-top: 1rem;
-      border: 1px solid var(--mint-soft);
+      font-size: 0.86rem;
+    }
+
+    .stats-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 5px;
+    }
+
+    .stats-row:last-child { margin-bottom: 0; }
+
+    .badge {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .badge.live {
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    .legend {
+      position: absolute;
+      bottom: 24px;
+      right: 16px;
+      z-index: 900;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.8rem;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.1);
+    }
+
+    .legend div {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 4px 0;
     }
 
     footer {
-      max-width: 1120px;
-      margin: 1rem auto 2rem;
-      padding: 0 1.5rem;
-      color: var(--text-muted);
-      font-size: 0.9rem;
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      padding: 18px 20px;
+      font-size: 0.84rem;
+      color: var(--muted);
     }
   </style>
 </head>
 <body>
-  <header>
-    <a href="#map-tab" class="brand" data-tab="map-tab">
-      <img src="img/logo.png" alt="Cool Walks Munich Logo" />
-      <span>Cool Walks Munich</span>
-    </a>
 
-    <nav>
-      <button type="button" class="tab-btn active" data-tab="map-tab">Map</button>
-      <button type="button" class="tab-btn" data-tab="methods-tab">Methods</button>
-      <button type="button" class="tab-btn" data-tab="team-tab">Team</button>
-      <button type="button" class="tab-btn" data-tab="ai-tab">AI Documentation</button>
-    </nav>
+  <header>
+    <div class="nav-wrap">
+      <div class="logo" onclick="openPage('home')">
+        <img src="img/logo.png" alt="Cool Walks Munich Logo" class="logo-img">
+        <span>Cool Walks Munich</span>
+      </div>
+      <nav>
+        <button class="nav-btn active" data-page="home" onclick="openPage('home')">Startseite</button>
+        <button class="nav-btn" data-page="map-page" onclick="openPage('map-page')">Karte</button>
+        <button class="nav-btn" data-page="method" onclick="openPage('method')">Methodik</button>
+        <button class="nav-btn" data-page="team" onclick="openPage('team')">Über uns</button>
+        <button class="nav-btn" data-page="sources" onclick="openPage('sources')">Quellen &amp; KI</button>
+      </nav>
+    </div>
   </header>
 
   <main>
-    <section class="hero">
-      <img src="img/logo.png" alt="Cool Walks Munich" />
-      <div>
+    <!-- STARTSEITE -->
+    <section id="home" class="page active">
+      <div class="hero">
+        <img src="img/logo.png" alt="Cool Walks Munich Logo" class="hero-logo">
         <h1>Cool Walks Munich</h1>
         <p>
-          Shaded pedestrian routes across Munich at 14:00 (20 POIs, 190 route pairs, 20 m segments, nDOM shadow modeling).
+          Wir verbinden 20 Münchner Sehenswürdigkeiten über die kühlsten Fußwege der Stadt –
+          basierend auf Gebäudeschatten, Grünflächen, Gewässern, Bäumen und Trinkwasserbrunnen.
         </p>
+        <div class="btn-row">
+          <button class="btn-primary" onclick="openPage('map-page')">Interaktive Karte öffnen</button>
+          <button class="btn-secondary" onclick="openPage('method')">So funktioniert’s</button>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-num">20</div><div class="stat-lbl">Sehenswürdigkeiten (POIs)</div></div>
+        <div class="stat-card"><div class="stat-num">190</div><div class="stat-lbl">Routenpaare</div></div>
+        <div class="stat-card"><div class="stat-num">20 m</div><div class="stat-lbl">Wegsegmente</div></div>
+        <div class="stat-card"><div class="stat-num">14:00</div><div class="stat-lbl">Schattenmodell (nDOM)</div></div>
+      </div>
+
+      <div class="container">
+        <h2 class="title">Die Idee hinter Cool Walks Munich</h2>
+        <p class="subtitle">
+          An heißen Sommertagen ist der kürzeste Weg nicht immer der angenehmste.
+          Unsere Webkarte zeigt den direkten Vergleich zwischen kürzester und kühlster Route.
+        </p>
+        <div class="grid-3">
+          <div class="card">
+            <div class="img-box">Bild-Platzhalter 1<br>(z. B. img/untersuchungsgebiet.png)</div>
+            <h3>Untersuchungsgebiet</h3>
+            <p>Konvexe Hülle um 20 POIs plus 500 m Puffer, einheitlich in ETRS89 / UTM Zone 32N (EPSG:25832).</p>
+          </div>
+          <div class="card">
+            <div class="img-box">Bild-Platzhalter 2<br>(z. B. img/schatten_14uhr.png)</div>
+            <h3>Schatten &amp; Kühlfaktoren</h3>
+            <p>Bodenschatten aus nDOM &amp; Hillshade (14 Uhr) kombiniert mit Multiple Ring Buffern für Vegetation, Wasser und Brunnen.</p>
+          </div>
+          <div class="card">
+            <div class="img-box">Bild-Platzhalter 3<br>(z. B. img/routenvergleich.png)</div>
+            <h3>Kühlstes Routing</h3>
+            <p>Eigenes ArcGIS Network Dataset mit der Kostenfunktion <code>cost_cool</code> für alle 190 Verbindungen.</p>
+          </div>
+        </div>
       </div>
     </section>
 
-    <section id="map-tab" class="tab-content active">
-      <h2>Interactive Map (14:00)</h2>
-      <p>CartoDB Positron basemap with GeoJSON data from <code>data/</code>.</p>
-      <div id="map"></div>
+    <!-- KARTE -->
+    <section id="map-page" class="page">
+      <div class="map-shell">
+        <div class="map-panel">
+          <h3 style="margin-bottom:2px;">Cool Walks Munich</h3>
+          <p style="font-size:0.82rem;color:#64748b;">Kürzeste vs. kühlste Route</p>
+
+          <label for="startSelect">Start-POI</label>
+          <select id="startSelect"></select>
+
+          <label for="endSelect">Ziel-POI</label>
+          <select id="endSelect"></select>
+
+          <div class="stats-box">
+            <div class="stats-row"><span>Kürzeste Route:</span><strong id="statShort">–</strong></div>
+            <div class="stats-row"><span>Kühlste Route:</span><strong id="statCool">–</strong></div>
+            <div class="stats-row"><span>Umweg:</span><strong id="statDetour">–</strong></div>
+            <div class="stats-row"><span>Schattenanteil (kühl):</span><strong id="statShade">–</strong></div>
+            <div id="dataNotice" class="badge">Testdaten aktiv (data/ noch leer)</div>
+          </div>
+        </div>
+
+        <div class="legend">
+          <div><span style="width:18px;height:4px;background:#2563eb;display:inline-block;border-radius:2px;"></span> Kühlste Route</div>
+          <div><span style="width:18px;border-top:3px dashed #f43f5e;display:inline-block;"></span> Kürzeste Route</div>
+          <div><span style="width:10px;height:10px;border-radius:50%;background:#10b981;display:inline-block;margin:0 4px;"></span> POI</div>
+        </div>
+
+        <div id="map"></div>
+      </div>
     </section>
 
-    <section id="methods-tab" class="tab-content">
-      <h2>Methods</h2>
-      <p>
-        ArcGIS Pro workflow using nDOM shadow modeling at 14:00 across 20 POIs, 190 route pairs, and 20 m route segments.
-      </p>
+    <!-- METHODIK -->
+    <section id="method" class="page">
+      <div class="container">
+        <h2 class="title">Methodik &amp; Workflow</h2>
+        <p class="subtitle">Unser vierstufiger Aufbau von der Datenaufbereitung in ArcGIS Pro bis zur Webkarte auf GitHub Pages.</p>
+
+        <div class="grid-2" style="margin-bottom:24px;">
+          <div class="card">
+            <span class="tag tag-coral">Phase 1</span>
+            <h3>Datenaufbereitung</h3>
+            <p>Untersuchungsgebiet abgrenzen, Vektordaten in ETRS89 / UTM Zone 32N projizieren, Kreuzungen teilen (<em>Feature To Line</em>) und POIs snappen.</p>
+          </div>
+          <div class="card">
+            <span class="tag tag-mint">Phase 2</span>
+            <h3>Schatten-, Grün- &amp; Brunnen-Modellierung</h3>
+            <p>nDOM berechnen, Schatten um 14 Uhr mit Hillshade &amp; Raster Calculator ableiten, Wegenetz in 20-m-Segmente teilen und Faktoren anhängen.</p>
+          </div>
+          <div class="card">
+            <span class="tag tag-blue">Phase 3</span>
+            <h3>Kostenfunktion &amp; Batch-Routing</h3>
+            <p>Widerstandskosten <code>cost_cool</code> berechnen, Network Dataset aufbauen, alle 190 Routenpaare berechnen und als GeoJSON (WGS 84) exportieren.</p>
+          </div>
+          <div class="card">
+            <span class="tag tag-mint">Phase 4</span>
+            <h3>Interaktive Webkarte &amp; Hosting</h3>
+            <p>Aufbau der Website mit Leaflet.js, CartoDB Positron als Basemap, Dropdown-Menüs und Veröffentlichung über GitHub Pages.</p>
+          </div>
+        </div>
+
+        <h3 style="margin-bottom:10px;">Pufferzonen der Kühlfaktoren</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Faktor</th><th>Methode</th><th>Distanzen</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Grünflächen</strong></td><td>Multiple Ring Buffer</td><td>50 m, 100 m, 200 m</td></tr>
+              <tr><td><strong>Isar</strong></td><td>Multiple Ring Buffer</td><td>25 m, 50 m, 100 m</td></tr>
+              <tr><td><strong>Bach / Seen</strong></td><td>Multiple Ring Buffer</td><td>25 m, 50 m</td></tr>
+              <tr><td><strong>Trinkwasserbrunnen</strong></td><td>Multiple Ring Buffer</td><td>100 m, 200 m, 300 m</td></tr>
+              <tr><td><strong>Brunnen</strong></td><td>Buffer</td><td>10 m</td></tr>
+              <tr><td><strong>Bäume</strong></td><td>Buffer</td><td>5 m</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
     </section>
 
-    <section id="team-tab" class="tab-content">
-      <h2>Team</h2>
-      <p>Project team information for Cool Walks Munich.</p>
+    <!-- ÜBER UNS -->
+    <section id="team" class="page">
+      <div class="container">
+        <h2 class="title">Über uns</h2>
+        <p class="subtitle">Unser Team und die Aufgabenverteilung bei Cool Walks Munich.</p>
+        <div class="grid-3">
+          <div class="card">
+            <h3>Phase 1: Daten &amp; Topologie</h3>
+            <p>Projekt-Setup, Koordinatensystem, OpenStreetMap-Filterung, Wegenetz bereinigen und POIs snappen.</p>
+          </div>
+          <div class="card">
+            <h3>Phase 2: Umweltmodellierung</h3>
+            <p>nDOM- &amp; Schattenberechnung (14 Uhr), Multiple Ring Buffer für Grün, Wasser, Brunnen und Bäume.</p>
+          </div>
+          <div class="card">
+            <h3>Phase 3 &amp; 4: Routing &amp; Web</h3>
+            <p>Kostenfunktion <code>cost_cool</code>, Network Dataset, GeoJSON-Export und Gestaltung dieser Website.</p>
+          </div>
+        </div>
+      </div>
     </section>
 
-    <section id="ai-tab" class="tab-content">
-      <h2>AI Documentation</h2>
-      <p>Documentation of AI assistance, logo generation (<code>img/logo.png</code>), and web development.</p>
+    <!-- QUELLEN & KI -->
+    <section id="sources" class="page">
+      <div class="container">
+        <h2 class="title">Quellen &amp; KI-Dokumentation</h2>
+        <p class="subtitle">Verwendete Software, Datenquellen und transparente Dokumentation der KI-Nutzung.</p>
+
+        <div class="grid-2" style="margin-bottom:24px;">
+          <div class="card">
+            <h3>Software &amp; Web</h3>
+            <p>ArcGIS Pro (Spatial &amp; Network Analyst), Leaflet.js, CartoDB Positron, GitHub Pages.</p>
+          </div>
+          <div class="card">
+            <h3>Geodaten</h3>
+            <p>OpenStreetMap (Wegenetz, Grün, Wasser), LDBV Bayern (DOM1), Open Data München (Trinkwasserbrunnen).</p>
+          </div>
+        </div>
+
+        <h3 style="margin-bottom:10px;">KI-Dokumentationstabelle</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>LLM-Anwendung</th><th>Arbeitsphase</th><th>Nutzung</th><th>Reflexion</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>ChatGPT, Gemini</strong></td>
+                <td>Themenfindung &amp; Datenrecherche</td>
+                <td>Themenidee entwickeln, Parameter identifizieren, öffentliche Layer suchen</td>
+                <td>+ Gut für ersten Überblick<br>– Ungültige Links und Datenquellen</td>
+              </tr>
+              <tr>
+                <td><strong>Gemini</strong></td>
+                <td>Literaturrecherche</td>
+                <td>Literatur zu Stadtklima und Kühlungseffekten suchen</td>
+                <td>+ Hilfreiche Quellen<br>– Links teilweise nicht verfügbar / unpassend</td>
+              </tr>
+              <tr>
+                <td><strong>Claude, Gemini</strong></td>
+                <td>Workflow erstellen</td>
+                <td>Konkrete Arbeitsschritte in ArcGIS Pro und Python planen</td>
+                <td>+ Klare Anweisung / Überblick<br>– Sehr genaues Prompten notwendig</td>
+              </tr>
+              <tr>
+                <td><strong>Claude, Gemini</strong></td>
+                <td>Vertiefung &amp; Projektüberblick</td>
+                <td>Einzelne Schritte in ArcGIS Pro erklären lassen, Verständnisfragen klären</td>
+                <td>+ Genaue Schritt-für-Schritt-Anleitung</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
     </section>
   </main>
 
   <footer>
-    Cool Walks Munich &middot; Logo: <code>img/logo.png</code>
+    Cool Walks Munich · Hosted on GitHub Pages
   </footer>
 
-  <script
-    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
-    crossorigin=""
-  ></script>
-
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
-    const buttons = document.querySelectorAll('.tab-btn');
-    const sections = document.querySelectorAll('.tab-content');
-    const brand = document.querySelector('.brand');
+    var map = null;
+    var routeLayer = null;
+    var poisData = null;
+    var shortData = null;
+    var coolData = null;
 
-    function openTab(tabId) {
-      buttons.forEach((btn) => btn.classList.toggle('active', btn.dataset.tab === tabId));
-      sections.forEach((sec) => sec.classList.toggle('active', sec.id === tabId));
-      if (tabId === 'map-tab' && window.leafletMap) {
-        setTimeout(() => window.leafletMap.invalidateSize(), 50);
+    function openPage(id) {
+      var pages = document.querySelectorAll('.page');
+      for (var i = 0; i < pages.length; i++) {
+        pages[i].classList.remove('active');
+      }
+      var btns = document.querySelectorAll('.nav-btn');
+      for (var j = 0; j < btns.length; j++) {
+        btns[j].classList.remove('active');
+        if (btns[j].getAttribute('data-page') === id) {
+          btns[j].classList.add('active');
+        }
+      }
+      document.getElementById(id).classList.add('active');
+      window.scrollTo(0, 0);
+
+      if (id === 'map-page') {
+        if (!map) {
+          initMap();
+        } else {
+          setTimeout(function() { map.invalidateSize(); }, 100);
+        }
       }
     }
 
-    buttons.forEach((btn) => {
-      btn.addEventListener('click', () => openTab(btn.dataset.tab));
-    });
+    var fallbackPois = {
+      type: "FeatureCollection",
+      features: [
+        { type: "Feature", properties: { name: "Marienplatz" }, geometry: { type: "Point", coordinates: [11.5754, 48.1372] } },
+        { type: "Feature", properties: { name: "Odeonsplatz" }, geometry: { type: "Point", coordinates: [11.5775, 48.1424] } }
+      ]
+    };
 
-    if (brand) {
-      brand.addEventListener('click', (e) => {
-        e.preventDefault();
-        openTab('map-tab');
+    var fallbackShort = {
+      type: "FeatureCollection",
+      features: [
+        {
+          type: "Feature",
+          properties: { Name: "Marienplatz - Odeonsplatz", len_m: 620 },
+          geometry: { type: "LineString", coordinates: [[11.5754, 48.1372], [11.5775, 48.1424]] }
+        }
+      ]
+    };
+
+    var fallbackCool = {
+      type: "FeatureCollection",
+      features: [
+        {
+          type: "Feature",
+          properties: { Name: "Marienplatz - Odeonsplatz", len_m: 740, schatten_pct: 72 },
+          geometry: {
+            type: "LineString",
+            coordinates: [[11.5754, 48.1372], [11.5792, 48.1388], [11.5801, 48.1412], [11.5775, 48.1424]]
+          }
+        }
+      ]
+    };
+
+    function loadJson(url, fallback) {
+      return fetch(url)
+        .then(function(res) {
+          if (!res.ok) throw new Error("404");
+          return res.json();
+        })
+        .then(function(data) { return { data: data, live: true }; })
+        .catch(function() { return { data: fallback, live: false }; });
+    }
+
+    function initMap() {
+      if (typeof L === 'undefined') {
+        document.getElementById('map').innerHTML =
+          '<p style="padding:40px;text-align:center;color:#64748b;">Karte konnte nicht geladen werden (keine Internetverbindung zu Leaflet).</p>';
+        return;
+      }
+
+      map = L.map('map').setView([48.139, 11.575], 14);
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; OpenStreetMap &copy; CARTO',
+        maxZoom: 19
+      }).addTo(map);
+
+      routeLayer = L.layerGroup().addTo(map);
+
+      Promise.all([
+        loadJson('data/pois.geojson', fallbackPois),
+        loadJson('data/routes_short.geojson', fallbackShort),
+        loadJson('data/routes_cool.geojson', fallbackCool)
+      ]).then(function(results) {
+        poisData = results[0].data;
+        shortData = results[1].data;
+        coolData = results[2].data;
+
+        if (results[0].live && results[1].live && results[2].live) {
+          var badge = document.getElementById('dataNotice');
+          badge.textContent = 'Live-Daten aus data/ geladen';
+          badge.classList.add('live');
+        }
+
+        L.geoJSON(poisData, {
+          pointToLayer: function(f, latlng) {
+            return L.circleMarker(latlng, {
+              radius: 7, fillColor: '#10b981', color: '#fff', weight: 2, fillOpacity: 0.95
+            });
+          },
+          onEachFeature: function(f, layer) {
+            var n = (f.properties && (f.properties.name || f.properties.Name)) || 'POI';
+            layer.bindPopup('<strong>' + n + '</strong>');
+          }
+        }).addTo(map);
+
+        var sSel = document.getElementById('startSelect');
+        var eSel = document.getElementById('endSelect');
+        poisData.features.forEach(function(f, idx) {
+          var n = f.properties.name || f.properties.Name;
+          sSel.add(new Option(n, n));
+          eSel.add(new Option(n, n, false, idx === 1));
+        });
+
+        sSel.addEventListener('change', drawRoutes);
+        eSel.addEventListener('change', drawRoutes);
+        drawRoutes();
       });
     }
 
-    const map = L.map('map').setView([48.137154, 11.576124], 13);
-    window.leafletMap = map;
+    function findRoute(col, start, end) {
+      if (!col || !col.features) return null;
+      return col.features.find(function(f) {
+        var n = (f.properties && f.properties.Name ? f.properties.Name : '').toLowerCase();
+        return n.indexOf(start.toLowerCase()) !== -1 && n.indexOf(end.toLowerCase()) !== -1;
+      }) || null;
+    }
 
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-      attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
-      subdomains: 'abcd',
-      maxZoom: 20
-    }).addTo(map);
+    function drawRoutes() {
+      routeLayer.clearLayers();
+      var start = document.getElementById('startSelect').value;
+      var end = document.getElementById('endSelect').value;
 
-    fetch('data/routes_20m.geojson')
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data) => {
-        if (data) {
-          L.geoJSON(data, {
-            style: { color: '#047857', weight: 3.5, opacity: 0.85 }
-          }).addTo(map);
-        }
-      })
-      .catch(() => {});
+      if (start === end) {
+        document.getElementById('statShort').textContent = '–';
+        document.getElementById('statCool').textContent = '–';
+        document.getElementById('statDetour').textContent = '–';
+        document.getElementById('statShade').textContent = '–';
+        return;
+      }
 
-    fetch('data/pois.geojson')
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data) => {
-        if (data) {
-          L.geoJSON(data).addTo(map);
-        }
-      })
-      .catch(() => {});
+      var sf = findRoute(shortData, start, end);
+      var cf = findRoute(coolData, start, end);
+      var bounds = L.featureGroup();
+
+      if (sf) {
+        bounds.addLayer(L.geoJSON(sf, { style: { color: '#f43f5e', weight: 4, dashArray: '6, 8' } }).addTo(routeLayer));
+      }
+      if (cf) {
+        bounds.addLayer(L.geoJSON(cf, { style: { color: '#2563eb', weight: 6 } }).addTo(routeLayer));
+      }
+      if (bounds.getLayers().length > 0) {
+        map.fitBounds(bounds.getBounds(), { padding: [70, 70] });
+      }
+
+      var lenS = sf && sf.properties ? (sf.properties.len_m || sf.properties.Shape_Length) : null;
+      var lenC = cf && cf.properties ? (cf.properties.len_m || cf.properties.Shape_Length) : null;
+      var shade = cf && cf.properties ? cf.properties.schatten_pct : null;
+
+      document.getElementById('statShort').textContent = lenS ? Math.round(lenS) + ' m' : '–';
+      document.getElementById('statCool').textContent = lenC ? Math.round(lenC) + ' m' : '–';
+      if (lenS && lenC) {
+        var diff = Math.round(lenC - lenS);
+        var pct = Math.round((diff / lenS) * 100);
+        document.getElementById('statDetour').textContent = '+' + diff + ' m (+' + pct + ' %)';
+      } else {
+        document.getElementById('statDetour').textContent = '–';
+      }
+      document.getElementById('statShade').textContent = shade !== null && shade !== undefined ? shade + ' %' : '–';
+    }
   </script>
 </body>
 </html>
