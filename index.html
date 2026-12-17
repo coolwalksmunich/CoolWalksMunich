@@ -911,6 +911,8 @@
         <div class="legend">
           <div><span style="width:18px;height:4px;background:#047857;display:inline-block;border-radius:2px;"></span> Coolest Route</div>
           <div><span style="width:18px;border-top:3px dashed #f43f5e;display:inline-block;"></span> Shortest Route</div>
+          <div><span style="width:12px;height:12px;border-radius:3px;background:rgba(52,211,153,0.45);border:1px solid #059669;display:inline-block;margin:0 3px;"></span> Vegetation</div>
+          <div><span style="width:12px;height:12px;border-radius:3px;background:rgba(45,212,191,0.5);border:1px solid #0d9488;display:inline-block;margin:0 3px;"></span> Water</div>
           <div><span style="width:10px;height:10px;border-radius:50%;background:#10b981;display:inline-block;margin:0 4px;"></span> Sight</div>
         </div>
 
@@ -1047,11 +1049,14 @@
     Cool Walks Munich · Hosted on GitHub Pages
   </footer>
 
-  <!-- Leaflet JS -->
+  <!-- Leaflet JS & Proj4js (supports EPSG:25832 if GeoJSONs were exported in UTM 32N) -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/proj4js/2.11.0/proj4.js"></script>
   <script>
     var map = null;
     var routeLayer = null;
+    var waterLayer = null;
+    var vegLayer = null;
     var sightsData = null;
     var shortData = null;
     var coolData = null;
@@ -1126,6 +1131,39 @@
         .catch(function() { return { data: fallback, live: false }; });
     }
 
+    function maybeReproject(data) {
+      if (typeof proj4 === 'undefined' || !data || !data.features || !data.features.length) {
+        return data;
+      }
+      var firstCoord = (function findFirst(c) {
+        if (!Array.isArray(c)) return null;
+        if (typeof c[0] === 'number' && typeof c[1] === 'number') return c;
+        for (var i = 0; i < c.length; i++) {
+          var found = findFirst(c[i]);
+          if (found) return found;
+        }
+        return null;
+      })(data.features[0].geometry && data.features[0].geometry.coordinates);
+
+      if (firstCoord && Math.abs(firstCoord[0]) > 180) {
+        proj4.defs("EPSG:25832", "+proj=utm +zone=32 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs");
+        var copy = JSON.parse(JSON.stringify(data));
+        function conv(coords) {
+          if (typeof coords[0] === "number" && typeof coords[1] === "number") {
+            return proj4("EPSG:25832", "EPSG:4326", coords);
+          }
+          return coords.map(conv);
+        }
+        copy.features.forEach(function(f) {
+          if (f.geometry && f.geometry.coordinates) {
+            f.geometry.coordinates = conv(f.geometry.coordinates);
+          }
+        });
+        return copy;
+      }
+      return data;
+    }
+
     function initMap() {
       if (typeof L === 'undefined') {
         document.getElementById('map').innerHTML =
@@ -1139,21 +1177,49 @@
         maxZoom: 19
       }).addTo(map);
 
+      vegLayer = L.layerGroup().addTo(map);
+      waterLayer = L.layerGroup().addTo(map);
       routeLayer = L.layerGroup().addTo(map);
 
       Promise.all([
         loadJson('data/pois.geojson', fallbackSights),
         loadJson('data/routes_short.geojson', fallbackShort),
-        loadJson('data/routes_cool.geojson', fallbackCool)
+        loadJson('data/routes_cool.geojson', fallbackCool),
+        loadJson('data/vegetationsflaechen.geojson', { type: "FeatureCollection", features: [] }),
+        loadJson('data/gewaesser.geojson', { type: "FeatureCollection", features: [] })
       ]).then(function(results) {
-        sightsData = results[0].data;
-        shortData = results[1].data;
-        coolData = results[2].data;
+        sightsData = maybeReproject(results[0].data);
+        shortData = maybeReproject(results[1].data);
+        coolData = maybeReproject(results[2].data);
+        var vegData = maybeReproject(results[3].data);
+        var waterData = maybeReproject(results[4].data);
 
         if (results[0].live && results[1].live && results[2].live) {
           var badge = document.getElementById('dataNotice');
           badge.textContent = 'Live data loaded from data/';
           badge.classList.add('live');
+        }
+
+        if (vegData && vegData.features && vegData.features.length) {
+          L.geoJSON(vegData, {
+            style: {
+              color: '#059669',
+              weight: 1,
+              fillColor: '#34d399',
+              fillOpacity: 0.28
+            }
+          }).addTo(vegLayer);
+        }
+
+        if (waterData && waterData.features && waterData.features.length) {
+          L.geoJSON(waterData, {
+            style: {
+              color: '#0d9488',
+              weight: 2.5,
+              fillColor: '#2dd4bf',
+              fillOpacity: 0.35
+            }
+          }).addTo(waterLayer);
         }
 
         L.geoJSON(sightsData, {
@@ -1163,15 +1229,18 @@
             });
           },
           onEachFeature: function(f, layer) {
-            var n = (f.properties && (f.properties.name || f.properties.Name)) || 'Sight';
+            var n = (f.properties && (f.properties.name || f.properties.Name || f.properties.Sight_Name)) || 'Sight';
             layer.bindPopup('<strong>' + n + '</strong>');
           }
         }).addTo(map);
 
         var sSel = document.getElementById('startSelect');
         var eSel = document.getElementById('endSelect');
+        sSel.innerHTML = '';
+        eSel.innerHTML = '';
         sightsData.features.forEach(function(f, idx) {
-          var n = f.properties.name || f.properties.Name;
+          var n = f.properties && (f.properties.name || f.properties.Name || f.properties.Sight_Name);
+          if (!n) return;
           sSel.add(new Option(n, n));
           eSel.add(new Option(n, n, false, idx === 1));
         });
