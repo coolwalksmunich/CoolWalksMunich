@@ -1112,7 +1112,7 @@
       features: [
         {
           type: "Feature",
-          properties: { Name: "Marienplatz - Odeonsplatz", len_m: 740, schatten_pct: 72 },
+          properties: { Name: "Marienplatz - Odeonsplatz", len_m: 740, schatten_p: 72 },
           geometry: {
             type: "LineString",
             coordinates: [[11.5754, 48.1372], [11.5792, 48.1388], [11.5801, 48.1412], [11.5775, 48.1424]]
@@ -1288,7 +1288,7 @@
 
       var lenS = sf && sf.properties ? (sf.properties.len_m || sf.properties.Shape_Length) : null;
       var lenC = cf && cf.properties ? (cf.properties.len_m || cf.properties.Shape_Length) : null;
-      var rawShade = cf && cf.properties ? cf.properties.schatten_pct : null;
+      var rawShade = cf && cf.properties ? cf.properties.schatten_p : null;
 
       document.getElementById('statShort').textContent = lenS ? Math.round(lenS) + ' m' : '–';
       document.getElementById('statCool').textContent = lenC ? Math.round(lenC) + ' m' : '–';
